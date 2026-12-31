@@ -1,0 +1,17 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: calc tests
+        run: cd lib && python3 -I test_calc.py
+      - name: compile
+        run: python3 -m py_compile lib/*.py scripts/*.py
+      - name: routine rules present
+        run: python3 -I scripts/check_rules.py
+      - name: routine renders
+        run: python3 -I scripts/render_routine.py setup/config.example.json > /dev/null

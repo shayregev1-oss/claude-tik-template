@@ -1,0 +1,15 @@
+{
+  "NAME": "דנה",
+  "GENDER_FORM": "feminine",
+  "TZ": "Asia/Jerusalem",
+  "HORIZON": "3–5 year",
+  "TARGETS": "70% index funds, 10% crypto, 10% growth stocks, 5% dividend stocks, rest cash",
+  "CAL_COLOR": "6",
+  "REPO": "your-github-user/my-portfolio-system",
+  "APP_URL": "https://claude.ai/artifact/XXXX",
+  "APP_SLUG": "00000000-0000-0000-0000-000000000000",
+  "HISTORY_FILE": "/mnt/project-files/תיק_ההשקעות_שלי.md",
+  "CRYPTO_ALERTS": "BTC < 40,000$, ETH < 1,200$",
+  "PLAN_APPROVAL": "plan changes allowed without approval, explained simply",
+  "SUMMARY_DAYS": "Sunday to Thursday"
+}

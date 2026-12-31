@@ -1,0 +1,10 @@
+# Personal data never goes into this repo
+prices.json
+telegram_state.json
+ledger/
+*.json
+!setup/config.example.json
+!package.json
+__pycache__/
+*.pyc
+.env

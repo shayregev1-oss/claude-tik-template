@@ -1,0 +1,1116 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>התיק שלי</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: one narrow column, phone first. Summary on top, then four tabs (updates, pulses, holdings, message). */
+:root {
+  --bg: #f4f6f3; --panel: #ffffff; --fg: #1b2420; --muted: #5d6a63; --line: #dde3de;
+  --ink: #1f4a3d; --ink-soft: #e3ede8; --brass: #9a6b1c; --brass-soft: #f6ecd9;
+  --ok: #2f7a4f; --ok-soft: #e2f1e7; --warn: #a2551b; --warn-soft: #f8e7da;
+  --display: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --body: "Assistant", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+  --r: 10px; --neg: #b3362c;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111614; --panel: #19201d; --fg: #e6ece8; --muted: #9aa8a0; --line: #2c3631;
+  --ink: #8fc9b3; --ink-soft: #1f2e28; --brass: #d9a95a; --brass-soft: #2e2618;
+  --ok: #7fcf9d; --ok-soft: #1b2e22; --warn: #e8a16b; --warn-soft: #33241a; --neg: #f08a80; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111614; --panel: #19201d; --fg: #e6ece8; --muted: #9aa8a0; --line: #2c3631;
+  --ink: #8fc9b3; --ink-soft: #1f2e28; --brass: #d9a95a; --brass-soft: #2e2618;
+  --ok: #7fcf9d; --ok-soft: #1b2e22; --warn: #e8a16b; --warn-soft: #33241a; --neg: #f08a80; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5; direction: rtl; }
+.wrap { max-width: 44rem; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.3rem; margin: 0; }
+.sub { color: var(--muted); margin: 2px 0 0; font-size: .95rem; }
+.num { font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; min-width: 0; }
+.tile .k { font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+.tile .v { font-family: var(--display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.bar { height: 8px; background: var(--ink-soft); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ink); width: 0; transition: width .4s; }
+.next { background: var(--brass-soft); border: 1px solid var(--brass); border-radius: var(--r); padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.next .t { font-weight: 700; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 12px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab .badge { background: var(--brass); color: var(--panel); border-radius: 99px; font-size: .72rem; padding: 0 6px; margin-inline-start: 4px; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; }
+.meta { color: var(--muted); font-size: .85rem; }
+.pill { display: inline-block; border-radius: 99px; padding: 0 10px; font-size: .8rem; font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+.pill.done { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.pill.plan { background: var(--ink-soft); color: var(--ink); border-color: transparent; }
+.pill.due { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.kind { background: var(--brass-soft); color: var(--brass); border-color: transparent; }
+.body { white-space: pre-wrap; margin: 6px 0 0; overflow-wrap: anywhere; }
+.btn { font: inherit; font-weight: 600; border-radius: 8px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: var(--panel); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+form.inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; margin-top: 10px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 2px; font-size: .82rem; color: var(--muted); }
+input, textarea, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; width: 100%; }
+textarea { min-height: 6rem; resize: vertical; }
+.empty { color: var(--muted); text-align: center; padding: 24px 8px; border: 1px dashed var(--line); border-radius: var(--r); }
+.status { font-size: .85rem; color: var(--muted); min-height: 1.3em; }
+.group-h { font-size: .8rem; color: var(--muted); letter-spacing: .04em; margin: 8px 0 -2px; }
+.total { display: flex; justify-content: space-between; font-weight: 700; padding: 8px 14px; }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chart h2 { font-size: 1.15rem; }
+.cb { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+.cb .lbl { font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+.cb .lbl small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
+.track { position: relative; height: 22px; direction: ltr; background: var(--bg); border-radius: 4px; }
+.track .zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.track .b { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; min-width: 2px; }
+.track .b.pos { background: var(--ok); } .track .b.neg { background: var(--neg); }
+.cb .val { grid-column: 2; font-size: .82rem; font-variant-numeric: tabular-nums; margin-top: -2px; }
+.val.pos, .v.pos { color: var(--ok); } .val.neg, .v.neg { color: var(--neg); }
+.cb .na { grid-column: 2; font-size: .82rem; color: var(--muted); }
+.nw-total { font-family: var(--display); font-size: 2.4rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--ink-soft); gap: 2px; }
+.stack > i { display: block; height: 100%; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: middle; }
+.nw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.nw-row .amt { font-family: var(--display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.nw-row .meta { grid-column: 1 / -1; }
+button.nw-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 0; }
+button.nw-row[aria-pressed="false"] { opacity: .45; }
+button.nw-row .ck { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 4px; margin-inline-end: 8px; vertical-align: middle; font-size: 12px; line-height: 1; color: var(--panel); }
+button.nw-row[aria-pressed="true"] .ck { background: var(--ink); }
+button.nw-row:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: .88rem; font-weight: 600; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.seg button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.px-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.seg button .sw { margin-inline-end: 6px; }
+.seg button[aria-pressed="false"] .sw { opacity: .35; }
+#px-pick button[aria-pressed="true"] { background: var(--ink-soft); color: var(--fg); border-color: var(--ink); }
+.px-pct { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.cwrap { position: relative; user-select: none; -webkit-user-select: none; }
+.cwrap svg text { font-family: var(--body); font-variant-numeric: tabular-nums; }
+.ctip { position: absolute; top: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); pointer-events: none; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+.ctip-d { color: var(--muted); font-size: .8rem; }
+.ctip-v { font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.px-price { font-family: var(--display); font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.px-sub { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+#px-range { gap: 0; border-bottom: 1px solid var(--line); flex-wrap: nowrap; overflow-x: auto; }
+#px-range button { flex: 1 0 auto; border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; padding: 8px 10px; color: var(--muted); }
+#px-range button[aria-pressed="true"] { background: none; color: var(--fg); border-bottom-color: var(--fg); }
+@media (max-width: 420px) { .tiles { grid-template-columns: 1fr 1fr; } .tiles .tile:last-child { grid-column: span 2; } }
+header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.theme-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--fg); font: 600 .9rem var(--body); cursor: pointer; }
+.theme-btn:hover { border-color: var(--ink); }
+.theme-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.theme-btn svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+
+/* bills */
+.bl-bars { display: flex; align-items: flex-end; gap: 4px; height: 160px; padding-top: 18px; }
+.bl-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; height: 100%; justify-content: flex-end; position: relative; }
+.bl-col .seg-c { width: 100%; }
+.bl-col .seg-c:first-child { border-radius: 4px 4px 0 0; }
+.bl-col .tot { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-size: .66rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.bl-months { display: flex; gap: 4px; }
+.bl-months span { flex: 1 1 0; min-width: 0; text-align: center; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bl-tbl-wrap { overflow-x: auto; }
+.bl-tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.bl-tbl th { text-align: start; font-weight: 600; color: var(--muted); font-size: .78rem; padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bl-tbl td { white-space: nowrap; padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.bl-tbl td:first-child { font-weight: 600; white-space: normal; min-width: 5.5rem; }
+.pill.late { background: var(--neg); color: var(--panel); border-color: transparent; }
+details.item > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="pf-title">התיק שלי</h1>
+      <p class="sub" id="pf-sub">התוכנית, עדכונים מ-Claude, והמקום לדווח מה ביצעת.</p>
+    </div>
+    <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false"><span id="theme-ico" aria-hidden="true"></span><span id="theme-lbl">מצב כהה</span></button>
+  </header>
+  <script>
+  (function () {
+    var root = document.documentElement, mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+    var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    var saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+    if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    function isDark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : !!(mq && mq.matches); }
+    function paint() {
+      var d = isDark(), b = document.getElementById("theme-btn");
+      document.getElementById("theme-ico").innerHTML = d ? SUN : MOON;
+      document.getElementById("theme-lbl").textContent = d ? "מצב בהיר" : "מצב כהה";
+      b.setAttribute("aria-pressed", String(d));
+      b.setAttribute("aria-label", d ? "מעבר למצב בהיר" : "מעבר למצב כהה");
+    }
+    document.getElementById("theme-btn").addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      paint();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener("change", paint);
+    paint();
+  })();
+  </script>
+
+  <section class="item live" id="live" hidden aria-live="polite">
+    <div class="row" style="align-items:flex-start">
+      <div style="min-width:0">
+        <div class="meta" id="lv-label">התיק עכשיו</div>
+        <div class="nw-total" id="lv-total">—</div>
+        <div class="meta num" id="lv-chg"></div>
+      </div>
+      <button class="btn ghost" type="button" id="lv-btn" style="padding:2px 12px;font-size:.85rem">רענון</button>
+    </div>
+    <div class="meta num" id="lv-coins" style="margin-top:4px"></div>
+    <details style="margin-top:4px"><summary class="meta" style="cursor:pointer">פירוט לפי נכס</summary><div id="lv-rows" style="margin-top:4px"></div></details>
+    <div class="status" id="lv-status"></div>
+  </section>
+
+  <section class="tiles" aria-label="סיכום">
+    <div class="tile"><div class="k">הושקע מהתוכנית</div><div class="v" id="t-done">—</div></div>
+    <div class="tile"><div class="k">נותר להשקיע</div><div class="v" id="t-left">—</div></div>
+    <div class="tile"><div class="k">פולסים שבוצעו</div><div class="v" id="t-count">—</div></div>
+  </section>
+  <div class="bar" aria-hidden="true"><i id="t-bar"></i></div>
+
+  <section class="next" id="next" hidden>
+    <div><div class="meta">הפולס הבא</div><div class="t" id="next-t"></div><div class="meta" id="next-c"></div></div>
+    <button class="btn" id="next-btn" type="button">דיווח ביצוע</button>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="all" aria-selected="false">כל הכסף</button>
+    <button class="tab" role="tab" data-tab="updates" aria-selected="true">עדכונים<span class="badge" id="b-updates" hidden></span></button>
+    <button class="tab" role="tab" data-tab="bills" aria-selected="false">חשבונות<span class="badge" id="b-bills" hidden></span></button>
+    <button class="tab" role="tab" data-tab="pulses" aria-selected="false">פולסים</button>
+    <button class="tab" role="tab" data-tab="returns" aria-selected="false">תשואה</button>
+    <button class="tab" role="tab" data-tab="prices" aria-selected="false">גרפים</button>
+    <button class="tab" role="tab" data-tab="holdings" aria-selected="false">אחזקות</button>
+    <button class="tab" role="tab" data-tab="trades" aria-selected="false">עסקאות</button>
+    <button class="tab" role="tab" data-tab="lt" aria-selected="false">חיסכון וביטוח</button>
+    <button class="tab" role="tab" data-tab="inbox" aria-selected="false">הודעה ל-Claude</button>
+  </nav>
+
+  <section id="p-all" class="list" hidden>
+    <div class="item">
+      <div class="row"><div class="meta" id="nw-label">כל הכסף ביחד</div><button class="btn ghost" type="button" id="nw-allbtn" style="padding:2px 10px;font-size:.85rem">בחר הכל</button></div>
+      <div class="nw-total" id="nw-total">—</div>
+      <div class="stack" id="nw-stack" aria-hidden="true" style="margin-top:10px"></div>
+      <div id="nw-rows" style="margin-top:6px"></div>
+    </div>
+    <p class="meta" style="margin:0">לחץ על שורה כדי להוסיף או להוריד אותה מהסכום. בלי העובר ושב. כל חשבון כולל את כל האחזקות שבו ואת המזומן שמחכה לפולסים. הסכומים מתעדכנים עם האחזקות (כל בוקר מסחר ואחרי כל פולס) ועם הפנסיה וההשתלמות (פעם בחודש).</p>
+  </section>
+
+  <section id="p-updates" class="list">
+    <div class="empty" id="updates-empty">כאן יופיעו ההמלצות, ההתראות והניתוחים ש-Claude שולח. העדכון הראשון יגיע לפני הפולס הבא.</div>
+  </section>
+
+  <section id="p-bills" class="list" hidden>
+    <section class="tiles" aria-label="סיכום חשבונות">
+      <div class="tile"><div class="k">מחכה לתשלום</div><div class="v" id="bl-due">—</div><div class="meta" id="bl-due-s"></div></div>
+      <div class="tile"><div class="k">שולם החודש</div><div class="v" id="bl-month">—</div><div class="meta" id="bl-month-s"></div></div>
+      <div class="tile"><div class="k">ממוצע לחודש</div><div class="v" id="bl-avg">—</div><div class="meta" id="bl-avg-s"></div></div>
+    </section>
+    <div id="bl-open" class="list"></div>
+    <div class="chart"><h2>הוצאות לפי חודש</h2><div id="bl-chart"></div><div class="seg" id="bl-legend" aria-label="קטגוריות"></div></div>
+    <div class="chart"><h2>לפי ספק</h2><div id="bl-prov"></div></div>
+    <div class="chart"><h2>כל החשבונות</h2><div class="seg" id="bl-filter" role="group" aria-label="סינון לפי קטגוריה"></div><div id="bl-table"></div></div>
+    <details class="item">
+      <summary>הוספת חשבון בעצמך</summary>
+      <form class="inline" id="bl-add">
+        <label>ספק<input name="provider" required placeholder="למשל: חברת החשמל"></label>
+        <label>קטגוריה<select name="category"></select></label>
+        <label>סכום ב-₪<input name="amount" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+        <label>תקופה<input name="period" placeholder="למשל: 10–11/2026"></label>
+        <label>לשלם עד<input name="due" type="date"></label>
+        <label>מצב<select name="status"><option value="unpaid">צריך לשלם</option><option value="auto">חיוב אוטומטי / קבלה</option><option value="paid">כבר שילמתי</option></select></label>
+        <button class="btn ghost" type="submit">הוספה</button>
+      </form>
+    </details>
+    <p class="meta" style="margin:0">Claude סורק כל בוקר את תיבת המייל הפיננסית. חשבון שצריך לשלם נכנס לכאן כ"מחכה לתשלום", ותקבל תזכורת כל בוקר עד שתלחץ "שילמתי" או תכתוב בשרשור ששילמת. קבלה על חיוב אוטומטי (הוראת קבע או אשראי) נרשמת כשולמה. אם חשבון גבוה ב-15% ומעלה מהממוצע של אותו ספק, יופיע סימון.</p>
+  </section>
+
+  <section id="p-pulses" class="list" hidden>
+    <div class="empty" id="pulses-empty">טוען את תוכנית הפולסים…</div>
+  </section>
+
+  <section id="p-returns" class="list" hidden>
+    <section class="tiles" aria-label="תשואה כוללת" style="grid-template-columns:1fr 1fr">
+      <div class="tile"><div class="k">כל מה שהושקע</div><div class="v" id="r-all">—</div><div class="meta num" id="r-all-s"></div></div>
+      <div class="tile"><div class="k">קריפטו</div><div class="v" id="r-new">—</div><div class="meta num" id="r-new-s"></div></div>
+      <div class="tile"><div class="k">מניות</div><div class="v" id="r-mgr">—</div><div class="meta num" id="r-mgr-s"></div></div>
+      <div class="tile" style="grid-column:auto"><div class="k">קרנות מחקות</div><div class="v" id="r-idx">—</div><div class="meta num" id="r-idx-s"></div></div>
+    </section>
+    <div class="chart"><h2>תשואה לאורך זמן (קריפטו ומניות)</h2><div id="r-hist"></div></div>
+    <div class="chart"><h2>לפי נושא</h2><div class="cb" id="r-cats"></div></div>
+    <div class="chart"><h2>לפי נכס</h2><div class="cb" id="r-items"></div></div>
+    <p class="meta" style="margin:0">רק כסף שהושקע בחשבונות המסחר: קרנות מחקות, קריפטו ומניות. התשואה מול מה ששולם כולל עמלות. הקרן הכספית והמזומן לא נכללים. בגרפים, קרנות מחקות על מדד זר מוצגות לפי ה-ETF שהן עוקבות אחריו (בדולר). Claude מעדכן את המחירים בכל בוקר מסחר ואחרי כל פולס שבוצע.</p>
+  </section>
+
+  <section id="p-prices" class="list" hidden>
+    <div class="seg" role="group" aria-label="טווח זמן" id="px-range"></div>
+    <div class="chart" id="px-combo"><div class="row"><h2>השוואה</h2><button class="btn ghost" type="button" id="px-all" style="padding:2px 10px;font-size:.85rem">הכל</button></div><div class="seg" id="px-pick" role="group" aria-label="בחירת נכסים"></div><div id="px-cchart"></div><div id="px-legend" class="list" style="gap:2px"></div></div>
+    <div id="px-list" class="list"><div class="empty">טוען מחירים…</div></div>
+    <p class="meta" id="px-note" style="margin:0"></p>
+  </section>
+
+  <section id="p-lt" class="list" hidden>
+    <section class="tiles" aria-label="סיכום חיסכון וביטוח">
+      <div class="tile"><div class="k">פנסיה + השתלמות</div><div class="v" id="lt-sum">—</div></div>
+      <div class="tile"><div class="k">הפקדה חודשית</div><div class="v" id="lt-dep">—</div></div>
+      <div class="tile"><div class="k">ביטוחי בריאות בחודש</div><div class="v" id="lt-ins">—</div></div>
+    </section>
+    <div id="lt-list" class="list"></div>
+    <p class="meta" style="margin:0">פעם בחודש Claude מבקש צילום מהאזור האישי בקרן הפנסיה ובקרן ההשתלמות ומעדכן כאן. אפשר גם לעדכן יתרה בעצמך, והיא תישמר בהיסטוריה.</p>
+  </section>
+
+  <section id="p-holdings" class="list" hidden>
+    <p class="meta" style="margin:0">עדכן כאן את השווי העדכני של כל חשבון או נכס (למשל מהאפליקציה של בית ההשקעות). Claude יקרא את זה לפני כל המלצה.</p>
+    <div id="holdings-list" class="list"></div>
+    <div class="total item"><span>סה"כ הון</span><span class="num" id="h-total">—</span></div>
+    <form class="item inline" id="h-add">
+      <label>נכס חדש<input id="h-add-name" required placeholder="למשל: מניית KO"></label>
+      <label>שווי ב-₪<input id="h-add-val" type="number" min="0" step="1" required inputmode="numeric"></label>
+      <button class="btn ghost" type="submit">הוספה</button>
+    </form>
+  </section>
+
+  <section id="p-trades" class="list" hidden>
+    <section class="tiles" aria-label="סיכום עסקאות">
+      <div class="tile"><div class="k">עסקאות</div><div class="v" id="tr-n">—</div><div class="meta" id="tr-n-s"></div></div>
+      <div class="tile"><div class="k">עמלות בארה"ב</div><div class="v" id="tr-fee">—</div><div class="meta" id="tr-fee-s"></div></div>
+      <div class="tile"><div class="k">מס ששולם</div><div class="v" id="tr-tax">—</div><div class="meta" id="tr-tax-s"></div></div>
+    </section>
+    <div class="chart"><h2>כל העסקאות</h2><div class="seg" id="tr-filter" role="group" aria-label="סינון לפי סוג"></div><div class="seg" id="tr-sec" role="group" aria-label="סינון לפי נייר"></div><div id="tr-table"></div></div>
+    <p class="meta" style="margin:0">כל קנייה, מכירה ותשלום מס, בשורה אחת. מקור: ✅ לפי בית ההשקעות (אישור, שאילתת מס או דוח) · 🟡 לפי תיאום מזומן · ⚠️ הערכה, עד שיגיע דוח תנועות. כל ביצוע שתאשר נכנס לכאן בסריקת הבוקר.</p>
+  </section>
+
+  <section id="p-inbox" class="list" hidden>
+    <form class="item" id="msg-form">
+      <label for="msg-text">מה תרצה לספר או לשאול? (ביצעת קנייה, שינית תוכנית, שאלה על מניה)</label>
+      <textarea id="msg-text" required></textarea>
+      <div class="row" style="margin-top:8px"><span class="status" id="msg-status"></span><button class="btn" type="submit">שליחה</button></div>
+    </form>
+    <p class="meta" style="margin:0">Claude קורא את ההודעות כאן בכל בוקר ב-08:47 (ב׳–ו׳). לשאלה דחופה כתוב בשרשור.</p>
+    <div id="msg-list" class="list"></div>
+  </section>
+
+  <p class="status" id="conn"></p>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ils = (n) => (Number(n) || 0).toLocaleString("he-IL") + " ₪";
+  const dfmt = (s) => { if (!s) return ""; const d = new Date(s.length <= 10 ? s + "T12:00:00" : s); return isNaN(d) ? s : d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "2-digit" }); };
+  const tfmt = (s) => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }); };
+  const today = () => new Date().toISOString().slice(0, 10);
+  const pctf = (n) => "⁦" + (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + "%⁩";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // tabs
+  let tab = "updates";
+  try { tab = localStorage.getItem("tab") || "updates"; } catch (e) {}
+  function showTab(t) {
+    tab = t;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+    ["all", "updates", "bills", "pulses", "returns", "prices", "holdings", "trades", "lt", "inbox"].forEach(k => $("p-" + k).hidden = k !== t);
+    try { localStorage.setItem("tab", t); } catch (e) {}
+    if (t === "updates") markSeen();
+  }
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  let db = null, pulses = [], updates = [], holdings = [], msgs = [], openForm = null;
+
+  // ---------- profile (collection "settings", doc "profile": written by Claude at setup) ----------
+  // {title, subtitle, liveLabel, accounts: [{id, label}]}. Defaults below until it exists.
+  let PROFILE = { title: "התיק שלי", subtitle: "התוכנית, עדכונים מ-Claude, והמקום לדווח מה ביצעת.", liveLabel: "התיק עכשיו", accounts: [{ id: "trade", label: "חשבון המסחר" }] };
+  function applyProfile(p) {
+    if (!p) return;
+    PROFILE = { ...PROFILE, ...p, accounts: Array.isArray(p.accounts) && p.accounts.length ? p.accounts : PROFILE.accounts };
+    $("pf-title").textContent = PROFILE.title; document.title = PROFILE.title;
+    $("pf-sub").textContent = PROFILE.subtitle; $("lv-label").textContent = PROFILE.liveLabel;
+    try { renderHoldings(); } catch (e) {}
+  }
+
+  // ---------- pulses ----------
+  function renderPulses() {
+    const box = $("p-pulses"); box.textContent = "";
+    if (!pulses.length) { box.append(el("div", "empty", db ? "אין עדיין פולסים בתוכנית." : "טוען את תוכנית הפולסים…")); renderSummary(); return; }
+    const sorted = [...pulses].sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.id > b.id ? 1 : -1));
+    let lastMonth = "";
+    for (const p of sorted) {
+      const m = (p.date || "").slice(0, 7);
+      if (m !== lastMonth) { lastMonth = m; const d = new Date(m + "-01T12:00:00"); box.append(el("div", "group-h", isNaN(d) ? m : d.toLocaleDateString("he-IL", { month: "long", year: "numeric" }))); }
+      box.append(pulseItem(p));
+    }
+    renderSummary();
+  }
+  function pulseState(p) {
+    if (p.status === "בוצע" || p.status === "קיים") return ["done", p.status];
+    if (p.date && p.date <= today()) return ["due", "להיום / באיחור"];
+    return ["plan", "מתוכנן"];
+  }
+  function pulseItem(p) {
+    const it = el("div", "item"); it.id = "pulse-" + p.id;
+    const r = el("div", "row");
+    const left = el("div"); left.style.minWidth = "0";
+    left.append(el("div", null, p.asset + " · " + ils(p.amount)));
+    left.lastChild.style.fontWeight = "700";
+    left.append(el("div", "meta", dfmt(p.date) + (p.condition ? " · " + p.condition : "")));
+    if (p.status === "בוצע") left.append(el("div", "meta", "בוצע " + ils(p.executed) + (p.price ? " · מחיר " + p.price : "") + (p.executedAt ? " · " + dfmt(p.executedAt) : "")));
+    const right = el("div", "row");
+    const [cls, label] = pulseState(p);
+    right.append(el("span", "pill " + cls, label));
+    if (p.status !== "קיים") {
+      const b = el("button", "btn ghost", p.status === "בוצע" ? "עריכה" : "דיווח ביצוע"); b.type = "button";
+      b.addEventListener("click", () => { openForm = openForm === p.id ? null : p.id; renderPulses(); });
+      right.append(b);
+    }
+    r.append(left, right); it.append(r);
+    if (openForm === p.id) it.append(pulseForm(p));
+    return it;
+  }
+  function pulseForm(p) {
+    const f = el("form", "inline");
+    f.innerHTML = '<label>סכום שבוצע ב-₪<input name="amt" type="number" min="0" step="1" inputmode="numeric" required></label>' +
+      '<label>מחיר יחידה (לא חובה)<input name="price" inputmode="decimal" placeholder="למשל 182.4$"></label>' +
+      '<label>תאריך ביצוע<input name="dt" type="date" required></label>';
+    f.amt.id = "amt-" + p.id; f.price.id = "price-" + p.id; f.dt.id = "dt-" + p.id;
+    f.amt.value = p.executed || p.amount; f.price.value = p.price || ""; f.dt.value = p.executedAt || today();
+    const save = el("button", "btn", "שמירה"); save.type = "submit";
+    const st = el("span", "status");
+    f.append(save);
+    if (p.status === "בוצע") {
+      const undo = el("button", "btn ghost", "ביטול הביצוע"); undo.type = "button";
+      undo.addEventListener("click", async () => { undo.disabled = true; try { await db.doc("pulses/" + p.id).update({ status: "מתוכנן", executed: 0, price: "", executedAt: "" }); openForm = null; } catch (e) { st.textContent = "לא נשמר: " + (e.message || e.code); undo.disabled = false; } });
+      f.append(undo);
+    }
+    f.append(st);
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault(); save.disabled = true; st.textContent = "שומר…";
+      try {
+        await db.doc("pulses/" + p.id).update({ status: "בוצע", executed: Number(f.amt.value) || 0, price: f.price.value.trim(), executedAt: f.dt.value, reportedAt: new Date().toISOString() });
+        openForm = null;
+      } catch (e) { st.textContent = "לא נשמר: " + (e.message || e.code); save.disabled = false; }
+    });
+    return f;
+  }
+  function renderSummary() {
+    const plan = pulses.filter(p => p.status !== "קיים");
+    const total = plan.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const done = plan.filter(p => p.status === "בוצע").reduce((s, p) => s + (Number(p.executed) || 0), 0);
+    const n = plan.filter(p => p.status === "בוצע").length;
+    $("t-done").textContent = pulses.length ? ils(done) : "—";
+    $("t-left").textContent = pulses.length ? ils(Math.max(0, total - done)) : "—";
+    $("t-count").textContent = pulses.length ? n + " / " + plan.length : "—";
+    $("t-bar").style.width = total ? Math.min(100, done / total * 100) + "%" : "0";
+    const next = plan.filter(p => p.status !== "בוצע").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    if (next.length) {
+      const d = next[0].date; const same = next.filter(p => p.date === d);
+      $("next").hidden = false;
+      $("next-t").textContent = dfmt(d) + " · " + same.map(p => p.asset + " " + ils(p.amount)).join(" + ");
+      $("next-c").textContent = same.map(p => p.condition).filter(Boolean).join(" · ");
+      $("next-btn").onclick = () => { showTab("pulses"); openForm = same[0].id; renderPulses(); const t = $("pulse-" + same[0].id); if (t) t.scrollIntoView({ block: "center" }); };
+    } else $("next").hidden = true;
+  }
+
+  // ---------- updates ----------
+  let seen = "";
+  try { seen = localStorage.getItem("seen") || ""; } catch (e) {}
+  function markSeen() { if (updates[0]) { seen = updates[0].at || ""; try { localStorage.setItem("seen", seen); } catch (e) {} } $("b-updates").hidden = true; }
+  function renderUpdates() {
+    const box = $("p-updates"); box.textContent = "";
+    if (!updates.length) { box.append(el("div", "empty", "כאן יופיעו ההמלצות, ההתראות והניתוחים ש-Claude שולח. העדכון הראשון יגיע לפני הפולס הבא.")); return; }
+    for (const u of updates) {
+      const it = el("article", "item");
+      const r = el("div", "row");
+      const h = el("h2", null, u.title || "עדכון"); h.style.fontSize = "1.1rem";
+      const meta = el("div", "row"); meta.append(el("span", "pill kind", u.kind || "עדכון"), el("span", "meta", tfmt(u.at)));
+      r.append(h, meta); it.append(r, el("p", "body", u.body || ""));
+      box.append(it);
+    }
+    const fresh = updates.filter(u => (u.at || "") > seen).length;
+    if (tab === "updates") markSeen(); else { $("b-updates").hidden = !fresh; $("b-updates").textContent = fresh; }
+  }
+
+  // ---------- holdings ----------
+  function renderHoldings() {
+    const box = $("holdings-list"); box.textContent = "";
+    if (!holdings.length) box.append(el("div", "empty", "עוד אין אחזקות. הוסף את החשבון הראשון למטה."));
+    let sum = 0;
+    for (const h of [...holdings].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))) {
+      sum += Number(h.value) || 0;
+      const f = el("form", "item row");
+      const left = el("div"); left.style.minWidth = "0";
+      const c = Number(h.cost) || 0, g = (Number(h.value) || 0) - c;
+      left.append(el("div", null, h.name), el("div", "meta", (h.updatedAt ? "עודכן " + dfmt(h.updatedAt) : "לא עודכן") + (c ? " · עלות " + ils(c) + " · " + pctf(g / c * 100) : "")));
+      left.firstChild.style.fontWeight = "700";
+      const right = el("div", "row");
+      const inp = el("input"); inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric"; inp.id = "h-" + h.id; inp.value = h.value ?? ""; inp.style.width = "9rem"; inp.setAttribute("aria-label", "שווי " + h.name);
+      const b = el("button", "btn ghost", "עדכון"); b.type = "submit";
+      right.append(inp, b); f.append(left, right);
+      f.addEventListener("submit", async (ev) => { ev.preventDefault(); b.disabled = true; try { await db.doc("holdings/" + h.id).update({ value: Number(inp.value) || 0, updatedAt: today() }); } catch (e) { b.textContent = "שגיאה"; } b.disabled = false; });
+      box.append(f);
+    }
+    $("h-total").textContent = holdings.length ? ils(sum) : "—";
+    renderReturns(); renderAll(); renderLive(); if (pxData) renderPrices();
+  }
+
+  // ---------- returns ----------
+  const CATS = ["קרנות מחקות", "קריפטו", "מניות צמיחה", "מניות דיבידנד"];
+  let snaps = [];
+  function renderHist() {
+    const box = $("r-hist"); if (!box) return; box.textContent = "";
+    const sat = (s) => { const x = (s.byCat || {})["קרנות מחקות"] || { cost: 0, value: 0 }; return { cost: s.cost - (x.cost || 0), value: s.value - (x.value || 0) }; };
+    const pts = snaps.map(s => ({ ...s, ...sat(s) })).filter(s => s.cost > 0).map(s => ({ d: s.date || s.id, p: (s.value - s.cost) / s.cost * 100, g: s.value - s.cost })).sort((a, b) => a.d.localeCompare(b.d));
+    if (pts.length < 2) { box.append(el("div", "meta", pts.length ? "נקודה ראשונה: " + dfmt(pts[0].d) + " · " + pctf(pts[0].p) + ". הגרף יתמלא מיום מסחר ליום מסחר." : "הגרף יתמלא מיום מסחר ליום מסחר.")); return; }
+    const last = pts[pts.length - 1], col = last.p >= 0 ? "var(--ok)" : "var(--neg)";
+    const head = el("div", "px-sub"); head.append(el("span", "px-price " + (last.p >= 0 ? "val pos" : "val neg"), pctf(last.p)), el("span", "meta num", sgnIls(last.g) + " · " + dfmt(last.d)));
+    box.append(head, areaChart({
+      series: [{ y: pts.map(x => x.p), t: pts.map(x => new Date(x.d + "T12:00:00").getTime()), col, g: pts.map(x => x.g) }],
+      area: true, zero: true, label: "תשואה לאורך זמן, כרגע " + pctf(last.p),
+      fmtY: v => Math.round(v) + "%", fmtV: (v, j, s) => pctf(v) + "  " + sgnIls(s.g[j]), days: true
+    }));
+  }
+  function sgnIls(n) { n = Math.round(n); return "⁦" + (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toLocaleString("he-IL") + "⁩ ₪"; }
+  function agg(list) { const cost = list.reduce((s, h) => s + h.cost, 0), value = list.reduce((s, h) => s + h.value, 0); return { cost, value, gain: value - cost, pct: cost ? (value - cost) / cost * 100 : null }; }
+  function setTile(id, a) {
+    const v = $(id), s = $(id + "-s");
+    if (!a || a.pct == null) { v.textContent = "—"; v.className = "v"; s.textContent = ""; return; }
+    v.textContent = pctf(a.pct); v.className = "v " + (a.gain >= 0 ? "pos" : "neg"); s.textContent = sgnIls(a.gain) + " על " + ils(a.cost);
+  }
+  function bars(box, rows) {
+    box.textContent = "";
+    const vals = rows.filter(r => r.pct != null).map(r => r.pct);
+    const min = Math.min(0, ...vals), max = Math.max(0, ...vals), span = (max - min) || 1, zero = -min / span * 100;
+    for (const r of rows) {
+      const l = el("div", "lbl", r.label); if (r.sub) l.append(el("small", null, r.sub)); box.append(l);
+      if (r.pct == null) { box.append(el("div", "na", r.na || "אין נתונים")); continue; }
+      const t = el("div", "track"); t.setAttribute("role", "img"); t.setAttribute("aria-label", r.label + " " + pctf(r.pct));
+      const z = el("i", "zero"); z.style.left = zero + "%";
+      const b = el("i", "b " + (r.pct >= 0 ? "pos" : "neg")); b.style.left = ((Math.min(r.pct, 0) - min) / span * 100) + "%"; b.style.width = (Math.abs(r.pct) / span * 100) + "%";
+      t.append(b, z); box.append(t);
+      const v = el("div", "val " + (r.gain >= 0 ? "pos" : "neg"), pctf(r.pct) + " · " + sgnIls(r.gain)); box.append(v);
+    }
+  }
+  function renderReturns() {
+    const inv = holdings.filter(h => h.inReturns === true && Number(h.cost) > 0).map(h => ({ ...h, cost: Number(h.cost), value: Number(h.value) || 0 }));
+    setTile("r-all", inv.length ? agg(inv) : null);
+    const nw = inv.filter(h => h.category === "קריפטו"), mg = inv.filter(h => (h.category || "").startsWith("מניות"));
+    setTile("r-new", nw.length ? agg(nw) : null); setTile("r-mgr", mg.length ? agg(mg) : null);
+    const ix = inv.filter(h => h.category === "קרנות מחקות"); setTile("r-idx", ix.length ? agg(ix) : null);
+    const cats = CATS.map(c => { const l = inv.filter(h => h.category === c); const a = l.length ? agg(l) : null; return { label: c, sub: a ? "שווי " + ils(a.value) : "", pct: a ? a.pct : null, gain: a ? a.gain : 0, na: "עדיין לא נקנו" }; });
+    bars($("r-cats"), cats);
+    const items = inv.map(h => { const a = agg([h]); return { label: h.short || h.name, sub: h.category, ...a }; }).sort((a, b) => b.pct - a.pct);
+    bars($("r-items"), items.length ? items : [{ label: "אין נכסים עם עלות", pct: null }]);
+  }
+  $("h-add").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); if (!db) return;
+    const name = $("h-add-name").value.trim(); if (!name) return;
+    try { await db.collection("holdings").add({ name, value: Number($("h-add-val").value) || 0, updatedAt: today(), order: 50 }); $("h-add").reset(); } catch (e) {}
+  });
+
+  // ---------- long-term savings & insurance ----------
+  let lt = [], ltHist = [];
+  function kv(label, value) { const r = el("div", "row"); r.style.borderTop = "1px solid var(--line)"; r.style.padding = "4px 0"; r.append(el("span", "meta", label), el("span", "num", value)); return r; }
+  function renderLt() {
+    const box = $("lt-list"); if (!box) return; box.textContent = "";
+    if (!lt.length) { box.append(el("div", "empty", db ? "אין נתונים עדיין." : "טוען…")); return; }
+    let sum = 0, dep = 0, ins = 0;
+    for (const p of [...lt].sort((a, b) => (a.order ?? 9) - (b.order ?? 9))) {
+      const it = el("article", "item");
+      const head = el("div", "row");
+      const t = el("div"); t.append(el("h2", null, p.title || p.id)); t.firstChild.style.fontSize = "1.15rem"; t.append(el("div", "meta", [p.provider, p.track].filter(Boolean).join(" · ")));
+      head.append(t);
+      if (p.balance != null) { const b = el("div"); b.style.textAlign = "left"; b.append(el("div", "v num", ils(p.balance))); b.lastChild.style.fontFamily = "var(--display)"; b.lastChild.style.fontSize = "1.3rem"; b.append(el("div", "meta", "נכון ל-" + dfmt(p.balanceDate))); head.append(b); sum += Number(p.balance) || 0; }
+      it.append(head);
+      const h = ltHist.filter(x => x.key === p.id).sort((a, b) => a.date.localeCompare(b.date));
+      if (h.length >= 2) { const a = h[h.length - 2], z = h[h.length - 1], g = z.balance - a.balance; it.append(el("div", "meta num", "שינוי מ-" + dfmt(a.date) + ": " + sgnIls(g))); }
+      if (p.monthlyDeposit) dep += Number(p.monthlyDeposit) || 0;
+      if (p.monthlyCost) ins += Number(p.monthlyCost) || 0;
+      for (const [k, v] of (p.facts || [])) it.append(kv(k, v));
+      if (p.lines && p.lines.length) {
+        const tb = el("div"); tb.style.marginTop = "6px";
+        for (const l of p.lines) { const r = kv(l.name + (l.provider ? " (" + l.provider + ")" : ""), ils(l.cost)); if (l.flag) { const f = el("span", "pill due", l.flag); f.style.marginInlineStart = "6px"; r.firstChild.append(f); } tb.append(r); }
+        it.append(tb);
+      }
+      if (p.todo && p.todo.length) { const u = el("ul"); u.style.margin = "8px 0 0"; u.style.paddingInlineStart = "1.2em"; for (const x of p.todo) u.append(el("li", null, x)); const lab = el("div", "meta", "לטיפול"); lab.style.marginTop = "8px"; it.append(lab, u); }
+      if (p.balance != null) {
+        const f = el("form", "inline");
+        f.innerHTML = '<label>יתרה חדשה ב-₪<input name="bal" type="number" min="0" step="1" inputmode="numeric" required></label><label>נכון לתאריך<input name="dt" type="date" required></label>';
+        f.bal.id = "lt-bal-" + p.id; f.dt.id = "lt-dt-" + p.id; f.dt.value = today();
+        const s = el("button", "btn ghost", "עדכון יתרה"); s.type = "submit"; f.append(s);
+        f.addEventListener("submit", async (ev) => { ev.preventDefault(); s.disabled = true; const bal = Number(f.bal.value) || 0, d = f.dt.value; try { await db.doc("ltHistory/" + p.id + "-" + d).set({ key: p.id, date: d, balance: bal }); await db.doc("longterm/" + p.id).update({ balance: bal, balanceDate: d }); } catch (e) { s.textContent = "שגיאה"; } s.disabled = false; });
+        it.append(f);
+      }
+      box.append(it);
+    }
+    renderAll();
+    $("lt-sum").textContent = ils(sum); $("lt-dep").textContent = dep ? ils(dep) : "—"; $("lt-ins").textContent = ins ? ils(ins) : "—";
+  }
+
+  // ---------- all money ----------
+  let nwOff = new Set();
+  try { nwOff = new Set(JSON.parse(localStorage.getItem("nwOff") || "[]")); } catch (e) {}
+  function saveNw() { try { localStorage.setItem("nwOff", JSON.stringify([...nwOff])); } catch (e) {} }
+  function acct(h) { if (h.id === "checking") return null; return h.account || (PROFILE.accounts[0] || {}).id || "trade"; }
+  function renderAll() {
+    const box = $("nw-rows"); if (!box) return;
+    const latest = (l) => l.map(x => x || "").filter(Boolean).sort().pop() || "";
+    const oldest = (l) => l.map(x => x || "").filter(Boolean).sort()[0] || "";
+    const grp = (k) => { const l = holdings.filter(h => acct(h) === k); return { v: l.reduce((s, h) => s + (Number(h.value) || 0), 0), d: oldest(l.filter(h => Number(h.value)).map(h => h.updatedAt)), n: l.length }; };
+    const ltv = (k) => { const p = lt.find(x => x.id === k); return p && p.balance != null ? { v: Number(p.balance) || 0, d: p.balanceDate, n: 1, prov: p.provider } : { v: 0, d: "", n: 0 }; };
+    const rows = [
+      { k: "פנסיה", c: "var(--ink)", ...ltv("pension") },
+      { k: "קרן השתלמות", c: "var(--ok)", ...ltv("study") },
+      ...PROFILE.accounts.map((a, i) => ({ k: a.label, c: ["var(--brass)", "var(--warn)", "var(--neg)", "var(--muted)"][i % 4], ...grp(a.id) }))
+    ];
+    const tot = rows.reduce((s, r) => s + r.v, 0);
+    const sel = rows.filter(r => !nwOff.has(r.k)), selTot = sel.reduce((s, r) => s + r.v, 0);
+    $("nw-total").textContent = tot ? ils(selTot) : "—";
+    $("nw-label").textContent = sel.length === rows.length ? "כל הכסף ביחד" : sel.length ? "נבחרו: " + sel.map(r => r.k).join(" + ") : "לא נבחר כלום";
+    $("nw-allbtn").hidden = sel.length === rows.length;
+    const st = $("nw-stack"); st.textContent = ""; box.textContent = "";
+    for (const r of rows) {
+      const on = !nwOff.has(r.k);
+      if (selTot && r.v && on) { const i = el("i"); i.style.background = r.c; i.style.width = (r.v / selTot * 100) + "%"; st.append(i); }
+      const row = el("button", "nw-row"); row.type = "button"; row.setAttribute("aria-pressed", String(on));
+      const name = el("div"); const ck = el("span", "ck", on ? "✓" : ""); const sw = el("span", "sw"); sw.style.background = r.c; name.append(ck, sw, document.createTextNode(r.k)); name.style.fontWeight = "700";
+      row.append(name, el("div", "amt", r.n ? ils(r.v) : "—"));
+      row.append(el("div", "meta num", r.n ? (tot ? Math.round(r.v / tot * 100) + "% מכל הכסף" : "") + (r.d ? " · נכון ל-" + dfmt(r.d) : "") : "אין נתונים עדיין"));
+      row.addEventListener("click", () => { on ? nwOff.add(r.k) : nwOff.delete(r.k); saveNw(); renderAll(); });
+      box.append(row);
+    }
+  }
+  $("nw-allbtn").addEventListener("click", () => { nwOff.clear(); saveNw(); renderAll(); });
+
+  // ---------- price charts ----------
+  const RANGES = [["1d", "יום"], ["1w", "שבוע"], ["1m", "חודש"], ["since", "מאז שקניתי"], ["1y", "שנה"], ["3y", "3 שנים"]];
+  let pxRange = "1m", pxData = null;
+  try { pxRange = localStorage.getItem("pxRange") || "1m"; } catch (e) {}
+  function pxSlice(a, r) {
+    if (r === "1d") { const i = a.intraday; return i && i.p && i.p.length > 1 ? { p: i.p, from: i.from, to: i.to, daily: !!i.daily } : null; }
+    const d = a.daily; if (!d || !d.length) return null;
+    let cut;
+    if (r === "since") cut = a.firstBuy;
+    else { const t = new Date(d[d.length - 1][0] + "T12:00:00"); t.setDate(t.getDate() - { "1w": 7, "1m": 30, "1y": 365, "3y": 1095 }[r]); cut = t.toISOString().slice(0, 10); }
+    let i = d.findIndex(x => x[0] >= cut); if (i < 0) return null;
+    if (r !== "since" && i > 0 && d[i][0] > cut) i--;
+    if (r === "since" && d.length - i < 2 && i > 0) i--;
+    const s = d.slice(i); if (s.length < 2) return null;
+    return { p: s.map(x => x[1]), t: s.map(x => new Date(x[0] + "T12:00:00").getTime()), from: s[0][0], to: s[s.length - 1][0] };
+  }
+  const PXC = ["#2a6f97", "#c4692d", "#7b4fa3", "#2f8a57", "#c0392b", "#a8841f", "#1b998b", "#d4598a", "#5b6f8f", "#8f5a2a", "#4a7c59", "#6c757d"];
+  let pxOff = new Set();
+  try { pxOff = new Set(JSON.parse(localStorage.getItem("pxOff") || "[]")); } catch (e) {}
+  const savePxOff = () => { try { localStorage.setItem("pxOff", JSON.stringify([...pxOff])); } catch (e) {} };
+  function seriesT(s) {
+    if (s.t) return s.t;
+    const a = new Date(s.from).getTime(), b = new Date(s.to).getTime(), n = s.p.length;
+    return s.p.map((_, i) => a + (isNaN(a) || isNaN(b) ? i : i * (b - a) / (n - 1)));
+  }
+  function renderCombo(list) {
+    const pick = $("px-pick"); pick.textContent = "";
+    list.forEach(({ key, a, col }) => {
+      const on = !pxOff.has(key); const b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", String(on));
+      const sw = el("span", "sw"); sw.style.background = col; b.append(sw, document.createTextNode(a.label));
+      b.addEventListener("click", () => { on ? pxOff.add(key) : pxOff.delete(key); savePxOff(); renderPrices(); }); pick.append(b);
+    });
+    $("px-all").hidden = !list.some(x => pxOff.has(x.key));
+    const sel = list.filter(x => !pxOff.has(x.key) && x.s).map(x => { const f = x.s.p[0]; return { ...x, t: seriesT(x.s), y: x.s.p.map(v => (v - f) / f * 100) }; });
+    const box = $("px-cchart"), leg = $("px-legend"); box.textContent = ""; leg.textContent = "";
+    if (!sel.length) { box.append(el("div", "meta", "סמן לפחות נכס אחד כדי לראות את הגרף.")); return; }
+    // Whole-portfolio line: each selected asset weighted by its current value in the app.
+    const hOf = k => holdings.find(h => h.id === k) || holdings.find(h => h.id === k.replace(/-trade$/, ""));
+    const wts = sel.map(x => { const h = hOf(x.key); return h ? Number(h.value) || 0 : 0; }), wsum = wts.reduce((a, b) => a + b, 0);
+    let port = null;
+    if (sel.length > 1 && wsum > 0) {
+      const grid = [...new Set(sel.flatMap(x => x.t))].sort((a, b) => a - b);
+      const at = (x, t) => { if (t < x.t[0]) return 0; let j = 0; while (j + 1 < x.t.length && x.t[j + 1] <= t) j++; return x.y[j]; };
+      port = { t: grid, y: grid.map(t => sel.reduce((acc, x, i) => acc + wts[i] / wsum * at(x, t), 0)) };
+    }
+    const series = sel.map(x => ({ y: x.y, t: x.t, col: x.col, name: x.a.label }));
+    if (port) series.push({ y: port.y, t: port.t, col: "var(--fg)", name: "כל התיק", w: 3.5 });
+    box.append(areaChart({
+      series, area: sel.length === 1, zero: true, label: "השוואת תזוזה באחוזים",
+      fmtY: v => Math.round(v) + "%", fmtV: v => pctf(v), intraday: pxRange === "1d"
+    }));
+    const money = (h) => {
+      if (!h) return null; const val = Number(h.value) || 0, c = Number(h.cost) || 0;
+      const d = el("span", "meta num"); d.style.cssText = "margin-inline-start:auto;margin-inline-end:10px";
+      d.textContent = "שווי " + ils(Math.round(val)) + (c > 0 ? " · " + (val >= c ? "רווח " : "הפסד ") + "⁦" + (val >= c ? "+" : "−") + Math.abs(Math.round(val - c)).toLocaleString("he-IL") + "⁩ ₪ (" + pctf((val - c) / c * 100) + " בשקלים)" : ""); return d;
+    };
+    if (port) {
+      const v = port.y[port.y.length - 1], r = el("div", "row"); r.style.cssText = "font-weight:800;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:2px";
+      const n = el("span"); const sw = el("span", "sw"); sw.style.background = "var(--fg)"; n.append(sw, document.createTextNode(sel.length < list.length ? "כל המסומנים ביחד" : "כל התיק"));
+      const hs = sel.map(x => hOf(x.key)).filter(Boolean), val = hs.reduce((a, h) => a + (Number(h.value) || 0), 0), c = hs.reduce((a, h) => a + (Number(h.cost) || 0), 0);
+      const m = money({ value: val, cost: c }); m.style.fontWeight = "800";
+      r.append(n, m, el("span", "num val " + (v >= 0 ? "pos" : "neg"), pctf(v))); leg.append(r);
+      if (c > 0) { const q = (val - c) / c * 100, mt = el("div", "meta"); mt.textContent = "הקו השחור = שקלול לפי החלק של כל נכס מסומן בתיק היום (מחיר הנכס בדולר). בפועל בשקלים, כולל שער ועמלות: שווי " + ils(Math.round(val)) + " מול עלות " + ils(Math.round(c)) + " = " + pctf(q) + "."; leg.append(mt); }
+    }
+    for (const x of [...sel].sort((a, b) => b.y[b.y.length - 1] - a.y[a.y.length - 1])) {
+      const v = x.y[x.y.length - 1], r = el("div", "row"); const n = el("span"); const sw = el("span", "sw"); sw.style.background = x.col; n.append(sw, document.createTextNode(x.a.label));
+      r.append(n); const m = money(hOf(x.key)); if (m) r.append(m);
+      r.append(el("span", "num val " + (v >= 0 ? "pos" : "neg"), pctf(v))); leg.append(r);
+    }
+    leg.append(el("div", "meta", "שווי = כמה האחזקה שווה עכשיו (לפי המחיר האחרון). רווח/הפסד = מול מה ששילמת בשקלים. האחוז הירוק/אדום בצד = תזוזת מחיר הנכס בדולר בטווח שנבחר, והוא יכול להיות שונה מהרווח שלך בשקלים בגלל שער הדולר, עמלות והפרש קנייה-מכירה."));
+  }
+  $("px-all").addEventListener("click", () => { pxOff.clear(); savePxOff(); renderPrices(); });
+  const pfmt = (v, cur) => (cur || "") + (v >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+  // Area chart with dashed grid, axis labels and a tap/drag crosshair with a date+value bubble.
+  function sv(tag, at) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); return e; }
+  function niceTicks(lo, hi, n) {
+    const raw = (hi - lo) / n || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    const st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, a = Math.floor(lo / st) * st, out = [];
+    for (let v = a; v <= hi + st * 0.999; v += st) out.push(+v.toFixed(10));
+    return out.length > 1 ? out : [a, a + st];
+  }
+  function compact(v) { const a = Math.abs(v); return a >= 10000 ? Math.round(v / 1000) + "K" : a >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "K" : a >= 100 ? String(Math.round(v)) : a >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v.toFixed(2); }
+  var gradN;
+  function areaChart(o) {
+    const series = o.series.filter(s => s.y.length > 1).map(s => {
+      if (s.y.length <= 300) return s;
+      const st = Math.ceil(s.y.length / 300), k = s.y.map((_, i) => i).filter(i => i % st === 0 || i === s.y.length - 1);
+      return { ...s, y: k.map(i => s.y[i]), t: k.map(i => s.t[i]), g: s.g && k.map(i => s.g[i]) };
+    });
+    const wrap = el("div", "cwrap"); if (!series.length) return wrap;
+    const W = 340, H = o.h || 200, L = 40, R = 12, T = 10, B = 24;
+    let lo = Math.min(...series.flatMap(s => s.y)), hi = Math.max(...series.flatMap(s => s.y));
+    if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    if (lo === hi) { lo -= Math.abs(lo) * 0.05 || 1; hi += Math.abs(hi) * 0.05 || 1; }
+    const pad = (hi - lo) * 0.06, tk = niceTicks(lo - pad, hi + pad, 4), y0 = tk[0], y1 = tk[tk.length - 1];
+    const t0 = Math.min(...series.map(s => s.t[0])), t1 = Math.max(...series.map(s => s.t[s.t.length - 1])), ts = (t1 - t0) || 1;
+    const X = t => L + (t - t0) / ts * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+    const short = o.intraday || ts < 2 * 864e5, long = ts > 400 * 864e5;
+    const fx = (t) => { const d = new Date(t); return short ? d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : long ? (d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2) : d.getDate() + "." + (d.getMonth() + 1); };
+    const ftip = (t) => { const d = new Date(t); const dd = d.getDate() + "." + (d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2); return short ? dd + " " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : dd; };
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": o.label || "" });
+    svg.style.cssText = "display:block;direction:ltr;touch-action:pan-y;cursor:crosshair";
+    for (const v of tk) {
+      svg.append(sv("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-dasharray": "3 4" }));
+      const tx = sv("text", { x: L - 6, y: Y(v) + 3.5, "text-anchor": "end", "font-size": "10.5", fill: "var(--muted)" }); tx.textContent = (o.fmtY || compact)(v); svg.append(tx);
+    }
+    if (o.zero && y0 < 0 && y1 > 0) svg.append(sv("line", { x1: L, x2: W - R, y1: Y(0), y2: Y(0), stroke: "var(--muted)", "stroke-width": "1" }));
+    svg.append(sv("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--muted)", "stroke-opacity": ".5" }));
+    svg.append(sv("line", { x1: L, x2: L, y1: T, y2: H - B, stroke: "var(--muted)", "stroke-opacity": ".5" }));
+    const NX = 4;
+    for (let k = 0; k < NX; k++) {
+      const t = t0 + ts * k / (NX - 1), x = X(t);
+      svg.append(sv("line", { x1: x, x2: x, y1: H - B, y2: H - B + 4, stroke: "var(--muted)", "stroke-opacity": ".6" }));
+      const tx = sv("text", { x, y: H - 6, "text-anchor": k === 0 ? "start" : k === NX - 1 ? "end" : "middle", "font-size": "10.5", fill: "var(--muted)" }); tx.textContent = fx(t); svg.append(tx);
+    }
+    for (const s of series) {
+      const pts = s.y.map((v, i) => X(s.t[i]).toFixed(1) + "," + Y(v).toFixed(1));
+      if (o.area) {
+        gradN = (gradN || 0) + 1; const id = "cg" + gradN, defs = sv("defs", {}), lg = sv("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+        const a = sv("stop", { offset: "0%" }); a.style.cssText = `stop-color:${s.col};stop-opacity:.30`;
+        const b = sv("stop", { offset: "100%" }); b.style.cssText = `stop-color:${s.col};stop-opacity:.03`;
+        lg.append(a, b); defs.append(lg); svg.append(defs);
+        svg.append(sv("polygon", { points: `${X(s.t[0]).toFixed(1)},${H - B} ${pts.join(" ")} ${X(s.t[s.t.length - 1]).toFixed(1)},${H - B}`, fill: `url(#${id})` }));
+      }
+      svg.append(sv("polyline", { points: pts.join(" "), fill: "none", stroke: s.col, "stroke-width": String(s.w || 2), "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      const n = s.y.length - 1; svg.append(sv("circle", { cx: X(s.t[n]), cy: Y(s.y[n]), r: 3, fill: s.col }));
+    }
+    const vline = sv("line", { y1: T, y2: H - B, stroke: "var(--fg)", "stroke-width": "1.2" }); vline.style.display = "none"; svg.append(vline);
+    const dots = series.map(s => { const c = sv("circle", { r: 5, fill: "var(--panel)", stroke: s.col, "stroke-width": "2.5" }); c.style.display = "none"; svg.append(c); return c; });
+    const tip = el("div", "ctip"); tip.hidden = true;
+    wrap.append(svg, tip);
+    const ref = series.reduce((a, b) => b.t.length > a.t.length ? b : a);
+    const near = (arr, t) => { let j = 0, bd = Infinity; arr.forEach((q, m) => { const d = Math.abs(q - t); if (d < bd) { bd = d; j = m; } }); return j; };
+    function show(cx) {
+      const r = svg.getBoundingClientRect(); if (!r.width) return;
+      const x = Math.min(Math.max((cx - r.left) / r.width * W, L), W - R), tt = ref.t[near(ref.t, t0 + (x - L) / (W - L - R) * ts)], px = X(tt);
+      vline.setAttribute("x1", px); vline.setAttribute("x2", px); vline.style.display = "";
+      tip.textContent = ""; tip.append(el("div", "ctip-d", ftip(tt)));
+      series.forEach((s, k) => {
+        const j = near(s.t, tt); dots[k].setAttribute("cx", X(s.t[j])); dots[k].setAttribute("cy", Y(s.y[j])); dots[k].style.display = "";
+        const row = el("div", "ctip-v"); if (series.length > 1) { const sw = el("span", "sw"); sw.style.background = s.col; row.append(sw); }
+        row.append(document.createTextNode((o.fmtV || compact)(s.y[j], j, s))); tip.append(row);
+      });
+      tip.hidden = false; const pc = px / W * 100;
+      if (pc > 55) { tip.style.left = ""; tip.style.right = `calc(${100 - pc}% + 10px)`; } else { tip.style.right = ""; tip.style.left = `calc(${pc}% + 10px)`; }
+    }
+    const hide = () => { tip.hidden = true; vline.style.display = "none"; dots.forEach(d => d.style.display = "none"); };
+    svg.addEventListener("pointerdown", e => show(e.clientX));
+    svg.addEventListener("pointermove", e => show(e.clientX));
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });
+    document.addEventListener("pointerdown", e => { if (!wrap.contains(e.target)) hide(); });
+    return wrap;
+  }
+  function renderPrices() {
+    const seg = $("px-range"); seg.textContent = "";
+    for (const [k, l] of RANGES) { const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", String(k === pxRange)); b.addEventListener("click", () => { pxRange = k; try { localStorage.setItem("pxRange", k); } catch (e) {} renderPrices(); }); seg.append(b); }
+    const box = $("px-list"); box.textContent = "";
+    if (!pxData) { box.append(el("div", "empty", "טוען מחירים…")); return; }
+    const ord = (k) => { const h = holdings.find(x => x.id === k); return h ? (h.order ?? 99) : 99; };
+    const ents = Object.entries(pxData.assets || {}).sort((x, y) => ord(x[0]) - ord(y[0]));
+    renderCombo(ents.map(([key, a], i) => ({ key, a, col: PXC[i % PXC.length], s: pxSlice(a, pxRange) })));
+    for (const [key, a] of ents) {
+      const s = pxSlice(a, pxRange);
+      const it = el("article", "item");
+      const head = el("div", "px-head"); const nm = el("h2", null, a.label); nm.style.fontSize = "1.15rem"; head.append(nm);
+      if (!s) { head.append(el("span", "meta", "אין נתונים לטווח הזה")); it.append(head); box.append(it); continue; }
+      const f = s.p[0], l = s.p[s.p.length - 1], pc = (l - f) / f * 100, col = pc >= 0 ? "var(--ok)" : "var(--neg)";
+      const sub = el("div", "px-sub"); sub.append(el("span", "px-price", pfmt(l, a.cur)), el("span", "px-pct " + (pc >= 0 ? "val pos" : "val neg"), "(" + pctf(pc) + ")"));
+      it.append(head, sub, areaChart({
+        series: [{ y: s.p, t: seriesT(s), col }], area: true, label: a.label + " " + pctf(pc),
+        fmtV: v => pfmt(v, a.cur), intraday: pxRange === "1d" && !s.daily
+      }));
+      const cap = el("div", "row meta num");
+      const when = (x) => x && x.length > 10 ? tfmt(x) : dfmt(x);
+      cap.append(el("span", null, when(s.to) + " · " + pfmt(l, a.cur)), el("span", null, when(s.from) + " · " + pfmt(f, a.cur)));
+      it.append(cap);
+      if (pxRange === "1d" && s.daily) it.append(el("div", "meta", "שינוי יום המסחר האחרון (סגירה מול סגירה)"));
+      if (pxRange === "since") it.append(el("div", "meta", "קנייה ראשונה: " + dfmt(a.firstBuy)));
+      box.append(it);
+    }
+    $("px-note").textContent = "התזוזה של מחיר הנכס עצמו בדולר (קרנות תכלית עוקבות אחרי ביטקוין ואת'ריום). לא כולל שער הדולר ועמלות; הרווח שלך בשקלים בטאב תשואה. מתעדכן בכל בוקר מסחר. עודכן: " + dfmt(pxData.updated) + ".";
+  }
+  fetch("prices.json", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { pxData = d; renderPrices(); }).catch(() => { $("px-list").textContent = ""; $("px-list").append(el("div", "empty", "לא הצלחתי לטעון את נתוני המחירים.")); });
+
+
+  // ---------- bills ----------
+  const BL_CATS = [["חשמל", "#c8901e"], ["מים", "#2f7ab0"], ["גז", "#b3562c"], ["ארנונה", "#9a4a7a"], ["תקשורת", "#6b5bb0"], ["ביטוח", "#2f7a4f"], ["מנויים", "#7d8a2e"], ["אחר", "#7a8580"]];
+  const blColor = (c) => (BL_CATS.find(x => x[0] === c) || BL_CATS[BL_CATS.length - 1])[1];
+  let bills = [], blFilter = "הכל";
+  const blPaid = (b) => b.status === "paid" || b.status === "auto";
+  const blDate = (b) => (blPaid(b) ? (b.paidAt || b.dueDate || b.issuedAt) : (b.dueDate || b.issuedAt)) || "";
+  const ym = (d) => d ? d.slice(0, 7) : "";
+  const daysTo = (d) => { if (!d) return null; const a = new Date(today() + "T12:00:00"), z = new Date(d + "T12:00:00"); return Math.round((z - a) / 864e5); };
+  const ltr = (x) => x ? "\u2066" + x + "\u2069" : x;
+  const ils2 = (n) => (Number(n) || 0).toLocaleString("he-IL", { maximumFractionDigits: 2 }) + " ₪";
+  (() => { const sel = $("bl-add").category; for (const [c] of BL_CATS) { const o = el("option", null, c); o.value = c; sel.append(o); } })();
+  function blStatusPill(b) {
+    if (b.status === "paid") return el("span", "pill done", "שולם");
+    if (b.status === "auto") return el("span", "pill plan", "חיוב אוטומטי");
+    const d = daysTo(b.dueDate);
+    if (d == null) return el("span", "pill due", "לתשלום");
+    if (d < 0) return el("span", "pill late", "באיחור " + (-d) + " ימים");
+    if (d === 0) return el("span", "pill late", "לשלם היום");
+    return el("span", "pill due", "עוד " + d + " ימים");
+  }
+  function renderBills() {
+    if (!$("bl-open")) return;
+    const open = bills.filter(b => !blPaid(b)).sort((a, b) => (a.dueDate || "9").localeCompare(b.dueDate || "9"));
+    const dueSum = open.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+    $("bl-due").textContent = open.length ? ils(Math.round(dueSum)) : "0 ₪";
+    $("bl-due-s").textContent = open.length ? open.length + " חשבונות" : "הכל שולם";
+    const badge = $("b-bills"); badge.hidden = !open.length; badge.textContent = open.length;
+    const thisM = today().slice(0, 7);
+    const paidThis = bills.filter(b => blPaid(b) && ym(blDate(b)) === thisM);
+    $("bl-month").textContent = ils(Math.round(paidThis.reduce((s, b) => s + (Number(b.amount) || 0), 0)));
+    $("bl-month-s").textContent = paidThis.length + " חשבונות";
+    // monthly totals (last 12 months)
+    const months = []; { const d = new Date(today() + "T12:00:00"); d.setDate(1); for (let i = 11; i >= 0; i--) { const x = new Date(d); x.setMonth(d.getMonth() - i); months.push(x.toISOString().slice(0, 7)); } }
+    const byM = {}; for (const b of bills) { const m = ym(blDate(b)); if (!m) continue; (byM[m] ||= {}); byM[m][b.category || "אחר"] = (byM[m][b.category || "אחר"] || 0) + (Number(b.amount) || 0); }
+    const tots = months.map(m => Object.values(byM[m] || {}).reduce((s, v) => s + v, 0));
+    const full = tots.filter((v, i) => v > 0 && months[i] !== thisM);
+    $("bl-avg").textContent = full.length ? ils(Math.round(full.reduce((s, v) => s + v, 0) / full.length)) : "—";
+    $("bl-avg-s").textContent = full.length ? "לפי " + full.length + " חודשים" : "צריך חודש שלם של נתונים";
+    // open bills cards
+    const ob = $("bl-open"); ob.textContent = "";
+    if (!bills.length) ob.append(el("div", "empty", db ? "עוד אין חשבונות. החשבון הראשון שיגיע למייל הפיננסי יופיע כאן אחרי סריקת הבוקר." : "טוען…"));
+    for (const b of open) {
+      const it = el("article", "item");
+      const r = el("div", "row");
+      const t = el("div"); const h = el("h2", null, b.provider || "חשבון"); h.style.fontSize = "1.1rem"; t.append(h, el("div", "meta", [b.category, ltr(b.period), b.dueDate ? "לשלם עד " + dfmt(b.dueDate) : ""].filter(Boolean).join(" · ")));
+      const v = el("div"); v.style.textAlign = "left"; const a = el("div", "num", ils2(b.amount)); a.style.fontFamily = "var(--display)"; a.style.fontSize = "1.3rem"; v.append(a, blStatusPill(b));
+      r.append(t, v); it.append(r);
+      if (b.howToPay) it.append(el("p", "meta", "איך משלמים: " + b.howToPay));
+      if (b.note) it.append(el("p", "meta", b.note));
+      const f = el("form", "inline");
+      f.innerHTML = '<label>שולם בתאריך<input name="dt" type="date" required></label><label>איך שילמת<select name="m"><option>כרטיס אשראי</option><option>העברה בנקאית</option><option>אתר הספק</option><option>ביט / פייבוקס</option><option>אחר</option></select></label>';
+      f.dt.id = "bl-dt-" + b.id; f.m.id = "bl-m-" + b.id; f.dt.value = today();
+      const s = el("button", "btn", "שילמתי ✓"); s.type = "submit"; f.append(s);
+      f.addEventListener("submit", async (ev) => { ev.preventDefault(); if (!db) return; s.disabled = true; try { await db.doc("bills/" + b.id).update({ status: "paid", paidAt: f.dt.value, paidMethod: f.m.value, confirmedVia: "app", confirmedAt: new Date().toISOString() }); } catch (e) { s.textContent = "שגיאה"; s.disabled = false; } });
+      it.append(f); ob.append(it);
+    }
+    // chart
+    const ch = $("bl-chart"); ch.textContent = "";
+    const max = Math.max(...tots, 1);
+    const bars = el("div", "bl-bars"), lbls = el("div", "bl-months");
+    const usedCats = new Set();
+    months.forEach((m, i) => {
+      const c = el("div", "bl-col"); c.title = m + ": " + ils(Math.round(tots[i]));
+      if (tots[i]) c.append(el("span", "tot", Math.round(tots[i]).toLocaleString("he-IL")));
+      for (const [cat, col] of BL_CATS) { const v = (byM[m] || {})[cat]; if (!v) continue; usedCats.add(cat); const sg = el("div", "seg-c"); sg.style.height = (v / max * 100) + "%"; sg.style.background = col; sg.title = cat + ": " + ils(Math.round(v)); c.append(sg); }
+      bars.append(c); lbls.append(el("span", null, m.slice(5) + "/" + m.slice(2, 4)));
+    });
+    ch.append(bars, lbls);
+    const lg = $("bl-legend"); lg.textContent = "";
+    if (!usedCats.size) lg.append(el("span", "meta", "הגרף יתמלא ככל שיגיעו חשבונות."));
+    for (const c of usedCats) { const x = el("span", "meta"); const sw = el("span", "sw"); sw.style.background = blColor(c); x.append(sw, c); lg.append(x); }
+    // by provider
+    const pv = $("bl-prov"); pv.textContent = "";
+    const groups = {}; for (const b of bills) (groups[b.provider || "אחר"] ||= []).push(b);
+    const names = Object.keys(groups).sort((a, b) => groups[b].reduce((s, x) => s + (+x.amount || 0), 0) - groups[a].reduce((s, x) => s + (+x.amount || 0), 0));
+    if (!names.length) pv.append(el("div", "meta", "אחרי כמה חשבונות תראה כאן כמה כל ספק עולה לך, ואם משהו קפץ."));
+    for (const n of names) {
+      const g = groups[n].sort((a, b) => blDate(a).localeCompare(blDate(b)));
+      const last = g[g.length - 1], prev = g.slice(0, -1);
+      const avg = prev.length ? prev.reduce((s, x) => s + (+x.amount || 0), 0) / prev.length : null;
+      const r = el("div", "row"); r.style.borderTop = "1px solid var(--line)"; r.style.padding = "6px 0";
+      const l = el("div"); const sw = el("span", "sw"); sw.style.background = blColor(last.category); const nm = el("span", null, n); nm.style.fontWeight = "600"; l.append(sw, nm, el("div", "meta", g.length + " חשבונות · סה\"כ " + ils(Math.round(g.reduce((s, x) => s + (+x.amount || 0), 0)))));
+      const rr = el("div"); rr.style.textAlign = "left"; rr.append(el("div", "num", "אחרון: " + ils2(last.amount)));
+      if (avg) { const ch2 = (last.amount - avg) / avg * 100; const p = el("span", "pill " + (ch2 >= 15 ? "late" : ch2 <= -10 ? "done" : "plan"), pctf(ch2) + " מהממוצע"); rr.append(p); }
+      r.append(l, rr); pv.append(r);
+    }
+    // filter + table
+    const fl = $("bl-filter"); fl.textContent = "";
+    const cats = ["הכל", ...BL_CATS.map(x => x[0]).filter(c => bills.some(b => (b.category || "אחר") === c))];
+    if (!cats.includes(blFilter)) blFilter = "הכל";
+    for (const c of cats) { const b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", String(c === blFilter)); b.addEventListener("click", () => { blFilter = c; renderBills(); }); fl.append(b); }
+    const tb = $("bl-table"); tb.textContent = "";
+    const rows = bills.filter(b => blFilter === "הכל" || (b.category || "אחר") === blFilter).sort((a, b) => blDate(b).localeCompare(blDate(a)));
+    if (!rows.length) { tb.append(el("div", "meta", "אין חשבונות עדיין.")); return; }
+    const w = el("div", "bl-tbl-wrap"), t = el("table", "bl-tbl");
+    t.innerHTML = "<thead><tr><th>ספק</th><th>תקופה</th><th>סכום</th><th>לשלם עד</th><th>שולם ב</th><th>מצב</th></tr></thead>";
+    const body = el("tbody");
+    for (const b of rows) {
+      const tr = el("tr");
+      tr.append(el("td", null, b.provider || ""), el("td", null, ltr(b.period) || ""), el("td", null, ils2(b.amount)), el("td", null, dfmt(b.dueDate) || "—"), el("td", null, blPaid(b) ? (dfmt(b.paidAt) || "—") : "—"));
+      const st = el("td"); st.append(blStatusPill(b)); if (b.paidMethod) st.append(el("div", "meta", b.paidMethod)); tr.append(st);
+      body.append(tr);
+    }
+    t.append(body); w.append(t); tb.append(w);
+  }
+  // ---------- trades ----------
+  let trades = [], trFilter = "הכל", trSec = "הכל";
+  const TR_SIDE = { buy: "קנייה", sell: "מכירה", tax: "מס", transfer_in: "העברה" };
+  const TR_Q = { broker: "✅", recon: "🟡", est: "⚠️" };
+  function renderTrades() {
+    if (!$("tr-table")) return;
+    const yr = today().slice(0, 4);
+    const real = trades.filter(t => t.side === "buy" || t.side === "sell");
+    $("tr-n").textContent = real.length; $("tr-n-s").textContent = real.filter(t => t.side === "buy").length + " קניות · " + real.filter(t => t.side === "sell").length + " מכירות";
+    const usd = real.filter(t => t.currency === "USD");
+    const fee = usd.reduce((s, t) => s + (Number(t.fee) || 8), 0);
+    $("tr-fee").textContent = "\u2066" + fee + "$\u2069"; $("tr-fee-s").textContent = usd.length + " עסקאות, בלי מרווח ההמרה";
+    const tax = trades.filter(t => t.side === "tax" && (t.date || "").startsWith(yr)).reduce((s, t) => s + (Number(t.ils) || 0), 0);
+    $("tr-tax").textContent = ils(Math.round(tax)); $("tr-tax-s").textContent = "ב-" + yr;
+    const fl = $("tr-filter"); fl.textContent = "";
+    for (const c of ["הכל", "קנייה", "מכירה", "מס", "⚠️ הערכות"]) { const b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", String(c === trFilter)); b.addEventListener("click", () => { trFilter = c; renderTrades(); }); fl.append(b); }
+    const secs = ["הכל", ...[...new Set(real.map(t => t.security))]];
+    if (!secs.includes(trSec)) trSec = "הכל";
+    const sl = $("tr-sec"); sl.textContent = "";
+    for (const c of secs) { const b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", String(c === trSec)); b.addEventListener("click", () => { trSec = c; renderTrades(); }); sl.append(b); }
+    const rows = trades.filter(t => (trFilter === "הכל" || (trFilter === "⚠️ הערכות" ? t.quality === "est" : TR_SIDE[t.side] === trFilter)) && (trSec === "הכל" || t.security === trSec))
+      .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || "").localeCompare(a.id || ""));
+    const tb = $("tr-table"); tb.textContent = "";
+    if (!rows.length) { tb.append(el("div", "meta", db ? "אין עסקאות בסינון הזה." : "טוען…")); return; }
+    const w = el("div", "bl-tbl-wrap"), t = el("table", "bl-tbl");
+    t.innerHTML = "<thead><tr><th>נייר</th><th>תאריך</th><th>פעולה</th><th>כמות</th><th>מחיר</th><th>סכום</th><th>מקור</th></tr></thead>";
+    const body = el("tbody");
+    for (const x of rows) {
+      const tr = el("tr");
+      const n = el("td"); n.append(el("div", null, x.security || "")); if (x.secId && x.secId !== "—") n.append(el("div", "meta", ltr(x.secId)));
+      const pr = x.price == null ? "—" : x.currency === "USD" ? ltr(x.price + "$") : ltr(String(x.price)) + " אג'";
+      const q = el("td", null, TR_Q[x.quality] || ""); if (x.note) q.title = x.note;
+      tr.append(n, el("td", null, dfmt(x.date)), el("td", null, TR_SIDE[x.side] || x.side), el("td", "num", x.qty == null ? "—" : Number(x.qty).toLocaleString("he-IL")), el("td", null, pr), el("td", null, x.ils == null ? "—" : ils(Math.round(x.ils))), q);
+      body.append(tr);
+      if (x.note) { const nr = el("tr"); const nd = el("td", "meta", x.note); nd.colSpan = 7; nd.style.whiteSpace = "normal"; nd.style.fontWeight = "400"; nr.append(nd); body.append(nr); }
+    }
+    t.append(body); w.append(t); tb.append(w);
+  }
+  $("bl-add").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); if (!db) return; const f = ev.target;
+    const st = f.status.value, d = {
+      provider: f.provider.value.trim(), category: f.category.value, amount: Number(f.amount.value) || 0, period: f.period.value.trim() || null,
+      dueDate: f.due.value || null, issuedAt: today(), status: st, source: "manual", createdAt: new Date().toISOString()
+    };
+    if (st !== "unpaid") d.paidAt = f.due.value || today();
+    try { await db.collection("bills").add(d); f.reset(); f.closest("details").open = false; } catch (e) {}
+  });
+
+  // ---------- inbox ----------
+  function renderMsgs() {
+    const box = $("msg-list"); box.textContent = "";
+    for (const m of msgs) {
+      const it = el("div", "item");
+      const r = el("div", "row"); r.append(el("span", "meta", tfmt(m.at)), el("span", "pill " + (m.handled ? "done" : "plan"), m.handled ? "Claude קרא" : "ממתין לקריאה"));
+      it.append(r, el("p", "body", m.text));
+      if (m.reply) { const rp = el("p", "body", "Claude: " + m.reply); rp.style.color = "var(--ink)"; it.append(rp); }
+      box.append(it);
+    }
+  }
+  $("msg-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); if (!db) { $("msg-status").textContent = "אין חיבור לשמירה כרגע."; return; }
+    const text = $("msg-text").value.trim(); if (!text) return;
+    $("msg-status").textContent = "שולח…";
+    try { await db.collection("inbox").add({ text, at: new Date().toISOString(), handled: false }); $("msg-text").value = ""; $("msg-status").textContent = "נשלח. Claude יקרא את זה בסריקת הבוקר."; }
+    catch (e) { $("msg-status").textContent = "לא נשלח: " + (e.message || e.code); }
+  });
+
+  // ---------- live prices (from Shay's connectors, while the page is open) ----------
+  // Crypto: CoinGecko, every open and every 5 minutes. Stocks, SPY, ACWI and USD/ILS: Alpha Vantage free tier
+  // (25 calls a day shared with the morning routine), so the page spends at most AV_DAY_BUDGET calls a day,
+  // dollar rate and index ETFs first, then the stocks whose price is oldest. Quotes are kept in collection "quotes"
+  // so every device shares them. Values: stocks = morning value x (price now / lastPrice) x (rate now / refFx), which keeps the broker's own FX level; Israeli funds = morning value x
+  // (underlying now / underlying at morning) x (rate now / rate at morning), using refUsd and refFx on the holding.
+  const AV = "Alpha Vantage MCP Server", CG = "CoinGecko";
+  const AV_DAY_BUDGET = 11, STOCK_TTL = 30 * 60e3, FX_TTL = 60 * 60e3, CG_TTL = 2 * 60e3;
+  let quotes = {}, mcp = null, liveBusy = false, liveErr = "", liveNeedsOk = false, liveReady = false;
+  const pnum = (v) => { const n = parseFloat(String(v ?? "").replace("%", "")); return isFinite(n) ? n : null; };
+  const ageMs = (q) => q && q.at ? Date.now() - Date.parse(q.at) : Infinity;
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const ilDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+  function usOpen() {
+    const ny = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+    const d = ny.getDay(), m = ny.getHours() * 60 + ny.getMinutes();
+    return d >= 1 && d <= 5 && m >= 570 && m <= 980;
+  }
+  function asObj(r) {
+    let p = r && r.payload;
+    if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = null; } }
+    if (p && typeof p === "object") return p;
+    for (const b of (r && r.content) || []) if (b.type === "text") { try { return JSON.parse(b.text); } catch (e) {} }
+    return null;
+  }
+  async function saveQuote(id, data) {
+    quotes[id] = data;
+    try { await db.doc("quotes/" + id).set(data); } catch (e) {}
+  }
+  function liveFail(e, server) {
+    const c = e && e.code;
+    if (c === "approval_required" || c === "consent_required") { liveNeedsOk = true; liveErr = "צריך לאשר לדף להשתמש בחיבורים. לחץ על \"רענון\"."; }
+    else if (c === "needs_reauth") liveErr = "צריך לחבר מחדש את " + server + " ב-claude.ai, בהגדרות ← Connectors.";
+    else if (c === "server_not_connected" || c === "selection_required") liveErr = "החיבור " + server + " לא מחובר. אפשר להוסיף אותו ב-claude.ai, בהגדרות ← Connectors.";
+    else if (c === "not_in_manifest" || c === "blocked_by_policy") liveErr = "השימוש ב-" + server + " לא אושר לדף הזה.";
+    else liveErr = "לא הצלחתי לרענן כרגע. מוצגים המחירים האחרונים.";
+    return c === "server_unavailable" || c === "upstream_error";
+  }
+  async function refreshCrypto(force) {
+    const ids = [...new Set(holdings.filter(h => h.liveSrc === "cg" && h.liveSym).map(h => h.liveSym))];
+    if (!ids.length || (!force && ids.every(i => ageMs(quotes[i]) < CG_TTL))) return;
+    try {
+      const o = asObj(await mcp.callTool(CG, "get-coin-markets", { ids }, { cache: false }));
+      const coins = (o && (o.coins || o.data)) || (Array.isArray(o) ? o : []);
+      const at = new Date().toISOString();
+      for (const c of coins) {
+        const p = pnum(c.currentPrice ?? c.current_price);
+        if (c.id && p) await saveQuote(c.id, { p, ch: pnum(c.priceChangePercentage24h ?? c.price_change_percentage_24h), at, src: "CoinGecko" });
+      }
+    } catch (e) { liveFail(e, CG); }
+  }
+  async function refreshAv(force) {
+    const day = ilDay();
+    let used = quotes.budget && quotes.budget.date === day ? Number(quotes.budget.used) || 0 : 0;
+    const open = usOpen(), stale = (q) => !q || ageMs(q) > (open ? STOCK_TTL : 12 * 3600e3);
+    const idx = [...new Set(holdings.filter(h => h.liveSrc === "av" && h.liveSym).map(h => h.liveSym))];
+    const stocks = holdings.filter(h => acct(h) === "trade" && Number(h.units) > 0 && h.ticker).map(h => h.ticker).filter(s => !idx.includes(s));
+    const need = [];
+    if (force ? ageMs(quotes.fx) > 5 * 60e3 : ageMs(quotes.fx) > FX_TTL) need.push("fx");
+    for (const s of idx) if (stale(quotes[s]) || (force && ageMs(quotes[s]) > 5 * 60e3)) need.push(s);
+    stocks.filter(s => stale(quotes[s]) || (force && ageMs(quotes[s]) > 5 * 60e3)).sort((a, b) => ageMs(quotes[b]) - ageMs(quotes[a])).forEach(s => need.push(s));
+    for (const s of need) {
+      if (used >= AV_DAY_BUDGET) break;
+      try {
+        if (s === "fx") {
+          const o = asObj(await mcp.callTool(AV, "CURRENCY_EXCHANGE_RATE", { from_currency: "USD", to_currency: "ILS", datatype: "json" }, { cache: false }));
+          used++;
+          const p = pnum(o && o["Realtime Currency Exchange Rate"] && o["Realtime Currency Exchange Rate"]["5. Exchange Rate"]);
+          if (!p) { used = AV_DAY_BUDGET; break; }
+          await saveQuote("fx", { p, at: new Date().toISOString(), src: "Alpha Vantage" });
+        } else {
+          const o = asObj(await mcp.callTool(AV, "GLOBAL_QUOTE", { symbol: s, datatype: "json" }, { cache: false }));
+          used++;
+          const g = o && o["Global Quote"], p = pnum(g && g["05. price"]);
+          if (!p) { used = AV_DAY_BUDGET; break; }
+          await saveQuote(s, { p, prev: pnum(g["08. previous close"]), ch: pnum(g["10. change percent"]), day: g["07. latest trading day"] || "", at: new Date().toISOString(), src: "Alpha Vantage" });
+        }
+      } catch (e) { if (!liveFail(e, AV)) break; }
+      await saveQuote("budget", { date: day, used, at: new Date().toISOString() });
+      await sleep(1300);
+    }
+  }
+  async function liveTick(force) {
+    if (!mcp || !db || liveBusy || !holdings.length || document.hidden) return;
+    liveBusy = true; liveErr = ""; liveNeedsOk = false; $("lv-btn").disabled = true; $("lv-status").textContent = "מרענן מחירים…";
+    try { await refreshCrypto(force); await refreshAv(force); } finally { liveBusy = false; $("lv-btn").disabled = false; renderLive(); }
+  }
+  function renderLive() {
+    const box = $("live"); if (!box) return;
+    if (!liveReady || !holdings.some(h => acct(h) === "trade")) { box.hidden = true; return; }
+    box.hidden = false;
+    const fx = quotes.fx && quotes.fx.p;
+    let base = 0, now = 0; const rows = [];
+    for (const h of holdings) {
+      if (acct(h) !== "trade") continue;
+      const v0 = Number(h.value) || 0; let v1 = v0, q = null;
+      if (h.ticker && Number(h.units) > 0) { q = quotes[h.ticker]; if (q && q.p && fx) v1 = h.refFx && h.lastPrice ? v0 * (q.p / h.lastPrice) * (fx / h.refFx) : Number(h.units) * q.p * fx; }
+      else if (h.liveSym && h.refUsd && h.refFx) { q = quotes[h.liveSym]; if (q && q.p && fx) v1 = v0 * (q.p / h.refUsd) * (fx / h.refFx); }
+      base += v0; now += v1;
+      if (q && q.p && Math.abs(v1 - v0) >= 1) rows.push({ name: h.short || h.name, v1, d: v1 - v0 });
+    }
+    $("lv-total").textContent = base ? ils(Math.round(now)) : "—";
+    const d = now - base;
+    $("lv-chg").textContent = base ? sgnIls(d) + " (" + pctf(d / base * 100) + ") מאז עדכון הבוקר" : "";
+    $("lv-chg").style.color = d > 0.5 ? "var(--ok)" : d < -0.5 ? "var(--neg)" : "";
+    const parts = [];
+    for (const [id, label] of [["bitcoin", "ביטקוין"], ["ethereum", "את'ריום"]]) {
+      const q = quotes[id]; if (q && q.p) parts.push(label + " ⁦" + Math.round(q.p).toLocaleString("en-US") + "$⁩" + (q.ch != null ? " (" + pctf(q.ch) + " ב-24 ש')" : ""));
+    }
+    if (fx) parts.push("דולר " + fx.toFixed(3) + " ₪");
+    $("lv-coins").textContent = parts.join(" · ");
+    const rb = $("lv-rows"); rb.textContent = "";
+    rows.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    for (const r of rows) {
+      const row = el("div", "row"); row.style.borderTop = "1px solid var(--line)"; row.style.padding = "3px 0";
+      const dd = el("span", "num", ils(Math.round(r.v1)) + " · " + sgnIls(r.d)); dd.style.color = r.d > 0 ? "var(--ok)" : "var(--neg)";
+      row.append(el("span", null, r.name), dd); rb.append(row);
+    }
+    if (!rows.length) rb.append(el("div", "meta", "עוד אין שינוי מהבוקר."));
+    if (liveBusy) return;
+    const cg = ["bitcoin", "ethereum"].map(i => quotes[i]).filter(Boolean).map(q => q.at).sort().pop();
+    const av = Object.keys(quotes).filter(k => !["bitcoin", "ethereum", "budget"].includes(k)).map(k => quotes[k].at).filter(Boolean).sort().pop();
+    const used = quotes.budget && quotes.budget.date === ilDay() ? Number(quotes.budget.used) || 0 : 0;
+    const st = [];
+    if (cg) st.push("קריפטו עודכן " + tfmt(cg));
+    if (av) st.push("מניות ומדדים עודכנו " + tfmt(av));
+    st.push(used >= AV_DAY_BUDGET ? "מכסת המניות להיום נגמרה, יתחדש מחר" : "נשארו היום " + (AV_DAY_BUDGET - used) + " משיכות מחיר של מניות");
+    if (!mcp) st.unshift("משיכת מחירים חיה לא זמינה בתצוגה הזו");
+    $("lv-status").textContent = (liveErr ? liveErr + " " : "") + st.join(" · ") + ". ת\"א 125, הקרן הכספית והמזומן לפי הבוקר.";
+  }
+  $("lv-btn").addEventListener("click", () => liveTick(true));
+  setInterval(() => liveTick(false), 5 * 60e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) liveTick(false); });
+
+  // ---------- boot ----------
+  showTab(tab);
+  renderPulses(); renderHoldings(); renderMsgs(); renderBills();
+  const timer = setTimeout(() => { if (!db) $("conn").textContent = "אין חיבור לנתונים כרגע. פתח את הדף כשאתה מחובר ל-claude.ai."; }, 10000);
+  window.claude?.use?.("db").then((d) => {
+    if (!d) { clearTimeout(timer); $("conn").textContent = "אין חיבור לנתונים כרגע. פתח את הדף כשאתה מחובר ל-claude.ai."; return; }
+    db = d; clearTimeout(timer);
+    const err = (e) => { $("conn").textContent = "שגיאה בטעינת נתונים: " + (e.message || e.code); };
+    db.doc("settings/profile").onSnapshot(s => { if (s.exists) applyProfile(s.data()); }, () => {});
+    db.collection("pulses").onSnapshot(s => { pulses = s.docs.map(x => ({ id: x.id, ...x.data() })); renderPulses(); }, err);
+    db.collection("updates").orderBy("at", "desc").limit(60).onSnapshot(s => { updates = s.docs.map(x => ({ id: x.id, ...x.data() })); renderUpdates(); }, err);
+    db.collection("holdings").onSnapshot(s => { holdings = s.docs.map(x => ({ id: x.id, ...x.data() })); renderHoldings(); if (pxData) renderPrices(); }, err);
+    db.collection("longterm").onSnapshot(s => { lt = s.docs.map(x => ({ id: x.id, ...x.data() })); renderLt(); }, err);
+    db.collection("ltHistory").onSnapshot(s => { ltHist = s.docs.map(x => ({ id: x.id, ...x.data() })); renderLt(); }, err);
+    db.collection("snapshots").onSnapshot(s => { snaps = s.docs.map(x => ({ id: x.id, ...x.data() })); renderHist(); }, err);
+    db.collection("quotes").onSnapshot(s => { const q = {}; s.docs.forEach(x => { q[x.id] = x.data(); }); quotes = { ...quotes, ...q }; renderLive(); }, () => {});
+    window.claude.use("mcp").then(m => { mcp = m; liveReady = true; renderLive(); setTimeout(() => liveTick(false), 2500); }).catch(() => { liveReady = true; renderLive(); });
+    db.collection("trades").onSnapshot(s => { trades = s.docs.map(x => ({ id: x.id, ...x.data() })); renderTrades(); }, err);
+    db.collection("bills").onSnapshot(s => { bills = s.docs.map(x => ({ id: x.id, ...x.data() })); renderBills(); }, err);
+    db.collection("inbox").orderBy("at", "desc").limit(30).onSnapshot(s => { msgs = s.docs.map(x => ({ id: x.id, ...x.data() })); renderMsgs(); }, err);
+  });
+})();
+</script>
+
+</body></html>
